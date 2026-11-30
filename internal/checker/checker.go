@@ -31,6 +31,8 @@ const (
 // is rejected by many sites, which would report healthy URLs as failures.
 const DefaultUserAgent = "urlcheck (+https://github.com/SanDevil23/url-checker-cli)"
 
+const maxDrainBytes = 64 << 10
+
 // ErrTooManyRedirects is returned (wrapped) when the redirect cap is exceeded.
 var ErrTooManyRedirects = errors.New("too many redirects")
 
@@ -98,8 +100,9 @@ func Check(ctx context.Context, client *http.Client, method, userAgent string, j
 	}
 	defer resp.Body.Close()
 
-	// Drain the body so the connection can be reused.
-	_, _ = io.Copy(io.Discard, resp.Body)
+	// Drain small bodies so the connection can be reused, but stop at
+	// maxDrainBytes so a large file or endless stream is not downloaded.
+	_, _ = io.CopyN(io.Discard, resp.Body, maxDrainBytes)
 
 	res.Status = resp.StatusCode
 	res.FinalURL = resp.Request.URL.String()

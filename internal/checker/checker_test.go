@@ -34,6 +34,14 @@ func newTestServer(t *testing.T) *httptest.Server {
 		case <-r.Context().Done():
 		}
 	})
+	mux.HandleFunc("/endless", func(w http.ResponseWriter, r *http.Request) {
+		chunk := make([]byte, 32*1024)
+		for r.Context().Err() == nil {
+			if _, err := w.Write(chunk); err != nil {
+				return
+			}
+		}
+	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv
@@ -116,6 +124,22 @@ func TestCheck_Errors(t *testing.T) {
 				t.Error("Healthy() = true for a failed request")
 			}
 		})
+	}
+}
+
+// A body that never ends must not hold the worker until the timeout.
+func TestCheck_BodyDrainIsBounded(t *testing.T) {
+	srv := newTestServer(t)
+	client := NewClient(3*time.Second, 5, 4)
+
+	start := time.Now()
+	got := Check(context.Background(), client, http.MethodGet, DefaultUserAgent, Job{URL: srv.URL + "/endless"})
+
+	if got.Err != nil || got.Status != http.StatusOK {
+		t.Fatalf("status = %d, err = %v", got.Status, got.Err)
+	}
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Errorf("Check took %v; it kept reading the body", elapsed)
 	}
 }
 

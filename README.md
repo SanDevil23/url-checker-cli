@@ -121,6 +121,8 @@ Transport errors are classified so the summary breakdown is meaningful:
   dispatched still gets printed, and the process exits with code `130`.
 - If stdout can't be written to (e.g. a broken pipe), the remaining requests
   are drained but not printed, and the process exits with code `1`.
+- At most 64 KB of each response body is read, so checking a link to a large
+  file does not download it.
 - Running `urlcheck` with no arguments and nothing piped in prints usage
   instead of hanging on stdin.
 
