@@ -27,6 +27,10 @@ const (
 	KindOther     ErrKind = "other"
 )
 
+// DefaultUserAgent identifies the tool. Go's built-in "Go-http-client" agent
+// is rejected by many sites, which would report healthy URLs as failures.
+const DefaultUserAgent = "urlcheck (+https://github.com/SanDevil23/url-checker-cli)"
+
 // ErrTooManyRedirects is returned (wrapped) when the redirect cap is exceeded.
 var ErrTooManyRedirects = errors.New("too many redirects")
 
@@ -75,7 +79,7 @@ func NewClient(timeout time.Duration, maxRedirects, concurrency int) *http.Clien
 
 // Check performs a single request and never panics or returns an error:
 // everything that goes wrong is recorded in the Result.
-func Check(ctx context.Context, client *http.Client, method string, job Job) Result {
+func Check(ctx context.Context, client *http.Client, method, userAgent string, job Job) Result {
 	res := Result{Job: job}
 
 	req, err := http.NewRequestWithContext(ctx, method, job.URL, nil)
@@ -83,6 +87,7 @@ func Check(ctx context.Context, client *http.Client, method string, job Job) Res
 		res.Err, res.ErrKind = err, KindInvalid
 		return res
 	}
+	req.Header.Set("User-Agent", userAgent)
 
 	start := time.Now()
 	resp, err := client.Do(req)

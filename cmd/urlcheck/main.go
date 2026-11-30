@@ -62,6 +62,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		timeout     = fs.Duration("t", 10*time.Second, "per-request `timeout`")
 		redirects   = fs.Int("r", 10, "maximum `redirects` to follow")
 		method      = fs.String("m", "GET", "HTTP `method`: GET or HEAD")
+		userAgent   = fs.String("A", checker.DefaultUserAgent, "User-Agent `string` to send")
 	)
 	fs.Usage = func() { usage(fs) }
 
@@ -119,6 +120,7 @@ func run(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.
 		Timeout:      *timeout,
 		MaxRedirects: *redirects,
 		Method:       *method,
+		UserAgent:    *userAgent,
 	}
 	printer := report.NewPrinter(stdout, color)
 	var stats report.Stats

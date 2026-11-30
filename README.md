@@ -48,6 +48,10 @@ per line; blank lines and lines starting with `#` are ignored.
 | `-t` | `10s` | Per-request timeout |
 | `-r` | `10` | Maximum redirects to follow |
 | `-m` | `GET` | HTTP method: `GET` or `HEAD` |
+| `-A` | `urlcheck (+https://github.com/SanDevil23/url-checker-cli)` | User-Agent string to send |
+
+Some sites reject clients they don't recognise. If a URL that works in a
+browser comes back `403`, try a browser-like agent with `-A`.
 
 ### Examples
 

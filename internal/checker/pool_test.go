@@ -187,7 +187,7 @@ func TestJobs_StopsOnCancel(t *testing.T) {
 
 func TestConfigDefaults(t *testing.T) {
 	got := Config{MaxRedirects: -1, Method: "head"}.withDefaults()
-	if got.Concurrency != 10 || got.Timeout != 10*time.Second || got.MaxRedirects != 10 || got.Method != "HEAD" {
+	if got.Concurrency != 10 || got.Timeout != 10*time.Second || got.MaxRedirects != 10 || got.Method != "HEAD" || got.UserAgent != DefaultUserAgent {
 		t.Errorf("unexpected defaults: %+v", got)
 	}
 	if zero := (Config{}).withDefaults(); zero.MaxRedirects != 0 {

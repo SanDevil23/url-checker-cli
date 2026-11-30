@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"github.com/SanDevil23/url-checker-cli/internal/checker"
 )
 
 func newServer(t *testing.T) *httptest.Server {
@@ -171,6 +173,34 @@ func TestRun_HeadMethod(t *testing.T) {
 	}
 	if got := seen.Load(); got != "HEAD" {
 		t.Errorf("server saw method %v, want HEAD", got)
+	}
+}
+
+func TestRun_UserAgent(t *testing.T) {
+	var seen atomic.Value
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen.Store(r.UserAgent())
+	}))
+	defer srv.Close()
+
+	tests := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"default", nil, checker.DefaultUserAgent},
+		{"override", []string{"-A", "probe/1.0"}, "probe/1.0"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			code, _, errOut := exec(context.Background(), nil, append(tc.args, srv.URL)...)
+			if code != exitOK {
+				t.Fatalf("code = %d\nstderr: %s", code, errOut)
+			}
+			if got := seen.Load(); got != tc.want {
+				t.Errorf("server saw User-Agent %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 

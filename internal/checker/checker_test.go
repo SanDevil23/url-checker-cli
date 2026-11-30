@@ -58,7 +58,7 @@ func TestCheck_Statuses(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := Check(context.Background(), client, http.MethodGet, Job{URL: srv.URL + tc.path})
+			got := Check(context.Background(), client, http.MethodGet, DefaultUserAgent, Job{URL: srv.URL + tc.path})
 
 			if got.Err != nil {
 				t.Fatalf("unexpected error: %v", got.Err)
@@ -104,7 +104,7 @@ func TestCheck_Errors(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			client := NewClient(tc.timeout, tc.redirect, 4)
-			got := Check(context.Background(), client, http.MethodGet, Job{URL: tc.url})
+			got := Check(context.Background(), client, http.MethodGet, DefaultUserAgent, Job{URL: tc.url})
 
 			if got.Err == nil {
 				t.Fatalf("expected error, got status %d", got.Status)
@@ -126,7 +126,7 @@ func TestCheck_ContextCanceled(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	time.AfterFunc(50*time.Millisecond, cancel)
 
-	got := Check(ctx, client, http.MethodGet, Job{URL: srv.URL + "/slow"})
+	got := Check(ctx, client, http.MethodGet, DefaultUserAgent, Job{URL: srv.URL + "/slow"})
 
 	if got.ErrKind != KindCanceled {
 		t.Errorf("ErrKind = %q, want %q (err: %v)", got.ErrKind, KindCanceled, got.Err)

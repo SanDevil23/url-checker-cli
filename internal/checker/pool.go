@@ -14,6 +14,7 @@ type Config struct {
 	Timeout      time.Duration // per-request timeout (default 10s)
 	MaxRedirects int           // redirects to follow; 0 means none (default 10 if negative)
 	Method       string        // HTTP method (default GET)
+	UserAgent    string        // User-Agent header (default DefaultUserAgent)
 }
 
 func (c Config) withDefaults() Config {
@@ -30,6 +31,9 @@ func (c Config) withDefaults() Config {
 		c.Method = http.MethodGet
 	}
 	c.Method = strings.ToUpper(c.Method)
+	if c.UserAgent == "" {
+		c.UserAgent = DefaultUserAgent
+	}
 	return c
 }
 
@@ -55,7 +59,7 @@ func Run(ctx context.Context, cfg Config, jobs <-chan Job) <-chan Result {
 	for i := 0; i < cfg.Concurrency; i++ {
 		go func() {
 			defer wg.Done()
-			worker(ctx, client, cfg.Method, jobs, results)
+			worker(ctx, client, cfg, jobs, results)
 		}()
 	}
 
@@ -69,7 +73,7 @@ func Run(ctx context.Context, cfg Config, jobs <-chan Job) <-chan Result {
 	return results
 }
 
-func worker(ctx context.Context, client *http.Client, method string, jobs <-chan Job, results chan<- Result) {
+func worker(ctx context.Context, client *http.Client, cfg Config, jobs <-chan Job, results chan<- Result) {
 	for {
 		// select picks randomly when several cases are ready, so check
 		// cancellation explicitly to stop promptly.
@@ -83,7 +87,7 @@ func worker(ctx context.Context, client *http.Client, method string, jobs <-chan
 			if !ok {
 				return
 			}
-			results <- Check(ctx, client, method, job)
+			results <- Check(ctx, client, cfg.Method, cfg.UserAgent, job)
 		}
 	}
 }
