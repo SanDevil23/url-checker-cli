@@ -46,7 +46,7 @@ func NewPrinter(w io.Writer, color bool) *Printer {
 // Print writes a line such as:
 //
 //	200    142ms  https://go.dev
-//	301    210ms  http://go.dev  -> https://go.dev/
+//	200    210ms  http://go.dev  -> https://go.dev/
 //	ERR     5.0s  https://slow.example.com  (timeout)
 func (p *Printer) Print(r checker.Result) error {
 	label, color := "ERR", ansiRed
