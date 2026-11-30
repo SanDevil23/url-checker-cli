@@ -141,3 +141,7 @@ internal/report/     Line and summary formatting
 go test ./...
 go build ./...
 ```
+
+## License
+
+[MIT](LICENSE)
