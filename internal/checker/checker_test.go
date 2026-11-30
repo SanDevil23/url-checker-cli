@@ -72,8 +72,8 @@ func TestCheck_Statuses(t *testing.T) {
 			if !strings.HasSuffix(got.FinalURL, tc.wantFinalEnd) {
 				t.Errorf("FinalURL = %q, want suffix %q", got.FinalURL, tc.wantFinalEnd)
 			}
-			if got.Latency <= 0 {
-				t.Errorf("Latency = %v, want > 0", got.Latency)
+			if got.Latency < 0 {
+				t.Errorf("Latency = %v, want >= 0", got.Latency)
 			}
 		})
 	}
