@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"urlcheck/internal/checker"
+	"github.com/SanDevil23/url-checker-cli/internal/checker"
 )
 
 func result(url string, status int, latency time.Duration) checker.Result {

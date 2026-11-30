@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"urlcheck/internal/checker"
+	"github.com/SanDevil23/url-checker-cli/internal/checker"
 )
 
 const (

@@ -12,9 +12,9 @@ import (
 	"syscall"
 	"time"
 
-	"urlcheck/internal/checker"
-	"urlcheck/internal/input"
-	"urlcheck/internal/report"
+	"github.com/SanDevil23/url-checker-cli/internal/checker"
+	"github.com/SanDevil23/url-checker-cli/internal/input"
+	"github.com/SanDevil23/url-checker-cli/internal/report"
 )
 
 // Exit codes. 0/1/2 are what CI cares about; 130 is the shell convention for
