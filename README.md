@@ -20,7 +20,7 @@ Failures: 1 dns
 Requires Go 1.26.3+.
 
 ```
-go install urlcheck/cmd/urlcheck
+go install github.com/SanDevil23/url-checker-cli/cmd/urlcheck@latest
 ```
 
 Or build from a checkout of this repo:
@@ -76,9 +76,12 @@ arrive in completion order, not input order:
 
 ```
 200    142ms  https://go.dev
-301    210ms  http://go.dev  -> https://go.dev/
+200    210ms  http://go.dev  -> https://go.dev/
 ERR     5.0s  https://slow.example.com  (timeout)
 ```
+
+Redirects are followed, so the status shown is the final response's; when the
+final URL differs from the one given, it is appended after `->`.
 
 Status codes are colored (2xx green, 3xx yellow, 4xx/5xx and errors red) when
 stdout is a terminal. Color is disabled automatically when output is piped or
